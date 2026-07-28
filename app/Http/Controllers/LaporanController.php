@@ -14,24 +14,26 @@ class LaporanController extends Controller
         $akhir = $request->akhir;
 
         $suratMasukQuery = DB::table('surat_masuk')
-            ->select(
-                'nomor_surat',
-                'perihal',
-                'pengirim as pihak',
-                'tanggal_surat as tanggal',
-                'status_arsip',
-                DB::raw("'Masuk' as tipe")
-            );
+    ->select(
+        'id_surat_masuk as id',
+        'nomor_surat',
+        'perihal',
+        'pengirim as pihak',
+        'tanggal_surat as tanggal',
+        'status_arsip',
+        DB::raw("'Masuk' as tipe")
+    );
 
         $suratKeluarQuery = DB::table('surat_keluar')
-            ->select(
-                'nomor_surat',
-                'perihal',
-                'tujuan as pihak',
-                'tanggal_surat as tanggal',
-                'status_arsip',
-                DB::raw("'Keluar' as tipe")
-            );
+    ->select(
+        'id_surat_keluar as id',
+        'nomor_surat',
+        'perihal',
+        'tujuan as pihak',
+        'tanggal_surat as tanggal',
+        'status_arsip',
+        DB::raw("'Keluar' as tipe")
+    );
 
         if ($awal) {
             $suratMasukQuery->whereDate('tanggal_surat', '>=', $awal);

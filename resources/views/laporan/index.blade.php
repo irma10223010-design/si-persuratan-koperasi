@@ -77,6 +77,9 @@
                     <th class="px-6 py-3 font-label-md">Tipe</th>
                     <th class="px-6 py-3 font-label-md">Tanggal</th>
                     <th class="px-6 py-3 font-label-md">Status</th>
+                    <th class="px-6 py-3 font-label-md text-center no-print">
+    Aksi
+</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-outline-variant">
@@ -92,6 +95,21 @@
                     </td>
                     <td class="px-6 py-3">{{ \Carbon\Carbon::parse($h->tanggal)->translatedFormat('d M Y') }}</td>
                     <td class="px-6 py-3">{{ $h->status_arsip }}</td>
+                    <td class="px-6 py-3 text-center no-print">
+    @if($h->tipe == 'Masuk')
+        <a href="{{ route('surat-masuk.show', $h->id) }}">
+            <span class="material-symbols-outlined text-secondary hover:text-blue-700">
+                visibility
+            </span>
+        </a>
+    @else
+        <a href="{{ route('surat-keluar.show', $h->id) }}">
+            <span class="material-symbols-outlined text-primary-container hover:text-green-700">
+                visibility
+            </span>
+        </a>
+    @endif
+</td>
                 </tr>
                 @empty
                 <tr><td colspan="6" class="text-center py-8 text-on-surface-variant">Tidak ada data pada periode ini.</td></tr>
