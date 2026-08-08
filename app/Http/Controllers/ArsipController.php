@@ -20,7 +20,7 @@ class ArsipController extends Controller
                 'pengirim as pihak',
                 'tanggal_terima as tanggal_arsip',
                 'file_surat',
-                DB::raw("'Masuk' as tipe")
+                DB::raw("'Keluar' as tipe")
             )
             ->where('status_arsip', 'Terarsip');
 

@@ -38,13 +38,14 @@ class PencarianController extends Controller
         if ($keyword) {
             $suratMasukQuery->where(function ($q) use ($keyword) {
                 $q->where('nomor_surat', 'like', "%$keyword%")
-                  ->orWhere('perihal', 'like', "%$keyword%")
-                  ->orWhere('pengirim', 'like', "%$keyword%");
+                    ->orWhere('perihal', 'like', "%$keyword%")
+                    ->orWhere('pengirim', 'like', "%$keyword%");
             });
+
             $suratKeluarQuery->where(function ($q) use ($keyword) {
                 $q->where('nomor_surat', 'like', "%$keyword%")
-                  ->orWhere('perihal', 'like', "%$keyword%")
-                  ->orWhere('tujuan', 'like', "%$keyword%");
+                    ->orWhere('perihal', 'like', "%$keyword%")
+                    ->orWhere('tujuan', 'like', "%$keyword%");
             });
         }
 
@@ -54,22 +55,81 @@ class PencarianController extends Controller
         }
 
         if ($jenis === 'Masuk') {
-            $hasil = $suratMasukQuery->orderByDesc('tanggal_surat')->paginate(10)->withQueryString();
+            $hasil = $suratMasukQuery
+                ->orderByDesc('tanggal_surat')
+                ->paginate(10)
+                ->withQueryString();
+
         } elseif ($jenis === 'Keluar') {
-            $hasil = $suratKeluarQuery->orderByDesc('tanggal_surat')->paginate(10)->withQueryString();
+            $hasil = $suratKeluarQuery
+                ->orderByDesc('tanggal_surat')
+                ->paginate(10)
+                ->withQueryString();
+
         } else {
-            $hasil = $suratMasukQuery->unionAll($suratKeluarQuery)
+            $hasil = $suratMasukQuery
+                ->unionAll($suratKeluarQuery)
                 ->orderByDesc('tanggal')
                 ->paginate(10)
                 ->withQueryString();
         }
 
-        $tahunList = DB::table('surat_masuk')->selectRaw('YEAR(tanggal_surat) as tahun')
-            ->unionAll(DB::table('surat_keluar')->selectRaw('YEAR(tanggal_surat) as tahun'))
+        $tahunList = DB::table('surat_masuk')
+            ->selectRaw('YEAR(tanggal_surat) as tahun')
+            ->unionAll(
+                DB::table('surat_keluar')
+                    ->selectRaw('YEAR(tanggal_surat) as tahun')
+            )
             ->distinct()
             ->orderByDesc('tahun')
             ->pluck('tahun');
 
-        return view('pencarian.index', compact('hasil', 'keyword', 'jenis', 'tahun', 'tahunList'));
+        return view('pencarian.index', compact(
+            'hasil',
+            'keyword',
+            'jenis',
+            'tahun',
+            'tahunList'
+        ));
+    }
+
+    /**
+     * Detail surat khusus dari menu Pencarian
+     */
+    public function detail($tipe, $id)
+    {
+        if ($tipe === 'masuk') {
+
+            $surat = DB::table('surat_masuk')
+                ->where('id_surat_masuk', $id)
+                ->first();
+
+            if (!$surat) {
+                abort(404, 'Surat masuk tidak ditemukan.');
+            }
+
+            return view('pencarian.detail', [
+                'surat' => $surat,
+                'tipe' => 'Masuk'
+            ]);
+        }
+
+        if ($tipe === 'keluar') {
+
+            $surat = DB::table('surat_keluar')
+                ->where('id_surat_keluar', $id)
+                ->first();
+
+            if (!$surat) {
+                abort(404, 'Surat keluar tidak ditemukan.');
+            }
+
+            return view('pencarian.detail', [
+                'surat' => $surat,
+                'tipe' => 'Keluar'
+            ]);
+        }
+
+        abort(404);
     }
 }

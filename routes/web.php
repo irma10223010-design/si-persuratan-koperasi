@@ -58,6 +58,11 @@ Route::prefix('surat-keluar')->middleware('checklogin')->group(function () {
 Route::get('/pencarian', [PencarianController::class, 'index'])
     ->middleware('checklogin')
     ->name('pencarian.index');
+    
+    Route::get('/pencarian/detail/{tipe}/{id}', [PencarianController::class, 'detail'])
+    ->middleware('checklogin')
+    ->whereIn('tipe', ['masuk', 'keluar'])
+    ->name('pencarian.detail');
 
 Route::prefix('nomor-surat')->middleware('checklogin')->group(function () {
     Route::get('/', [NomorSuratController::class, 'index'])->name('nomor-surat.index');
